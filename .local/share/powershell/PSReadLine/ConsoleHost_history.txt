@@ -1,0 +1,6 @@
+touch main.bicep
+code main.bicep
+az group create --name free-rg --location canadaeast
+git init
+git branch -m main
+git add .
