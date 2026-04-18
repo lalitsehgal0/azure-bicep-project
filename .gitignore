@@ -1,0 +1,5 @@
+.azure/
+.Azure/
+.cache/
+.local/
+*.log

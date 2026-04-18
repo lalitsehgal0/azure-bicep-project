@@ -1,0 +1,39 @@
+name: Validate Bicep (No Deploy)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Bicep compile check
+        run: az bicep build --file main.bicep
+
+      - name: Ensure RG exists (free)
+        run: az group create --name free-rg --location canadaeast
+
+      - name: Validate deployment (NO creation)
+        run: |
+          az deployment group validate \
+            --resource-group free-rg \
+            --template-file main.bicep \
+            --parameters storageAccountName=mystorage${RANDOM}
+
+      - name: What-if preview (NO creation)
+        run: |
+          az deployment group what-if \
+            --resource-group free-rg \
+            --template-file main.bicep \
+            --parameters storageAccountName=mystorage${RANDOM}
